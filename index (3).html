@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041a33">
+<title>Fishing for Equality</title>
+<style>
+:root{--bg:#041a33;--bg2:#08294d;--card:rgba(8,34,62,.82);--line:#4fd1e644;--aqua:#7ff5e0;--cyan:#4fd1e6;--pink:#ff8fc7;--gold:#ffd56b;--white:#effcff;--mut:#a9d8e6;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--white);background:radial-gradient(1200px 600px at 20% -10%,#0f6a8d55,transparent),linear-gradient(#06284a,#041a33 60%,#020f20);min-height:100vh;overflow-x:hidden}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;color:#04202e;background:linear-gradient(135deg,#9ffbe8,#4fd1e6);box-shadow:0 4px 0 #1b8aa3;transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b8aa3}
+button:disabled{opacity:.55;cursor:default}
+button.alt{background:#e6faff;box-shadow:0 4px 0 #8fb4c4}
+button.ghost{background:#ffffff14;color:#fff;box-shadow:none;border:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:#031428cc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1060px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.logo{font-weight:1000;line-height:1.05;letter-spacing:.3px}.logo span{color:var(--aqua)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#00122399;border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.xpbar{height:4px;background:#00122388}.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .4s}
+main{max-width:1060px;margin:auto;padding:14px}
+.layout{display:grid;gap:14px}
+@media(min-width:820px){.layout{grid-template-columns:1.1fr .9fr;align-items:start}}
+.scene{position:relative;height:350px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#1aa6c9 0%,#0b6b94 22%,#08486d 55%,#052b4a 100%);box-shadow:0 16px 40px #0007}
+.rays{position:absolute;inset:0;background:repeating-linear-gradient(105deg,#ffffff10 0 24px,transparent 24px 70px);opacity:.55;animation:sway 8s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(30px)}}
+.surface{position:absolute;left:0;right:0;top:0;height:78px;background:linear-gradient(#8ee9f7,#32b7d6);border-bottom:3px solid #d6fbff88}
+.boat{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:46px;animation:bob 3s ease-in-out infinite;z-index:3}
+@keyframes bob{50%{transform:translate(-50%,4px) rotate(2deg)}}
+.line{position:absolute;top:56px;left:calc(50% + 14px);width:0;border-left:2px dashed #ffffffaa;height:0;transition:height .4s;z-index:2}
+.scene.cast .line{height:70px}
+.sand{position:absolute;bottom:-34px;left:-5%;width:110%;height:90px;background:#c2b980;border-radius:50% 50% 0 0}
+.deco{position:absolute;bottom:14px;font-size:38px;opacity:.9}
+.bubble{position:absolute;bottom:0;width:11px;height:11px;border:2px solid #d8fffa99;border-radius:50%;animation:rise 6s infinite ease-in}
+@keyframes rise{to{transform:translateY(-330px);opacity:0}}
+.pond{position:absolute;left:0;right:0;top:80px;bottom:50px;z-index:4}
+.pfish{position:absolute;left:0;top:0;padding:8px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;will-change:transform;transition:opacity .2s;filter:drop-shadow(0 0 10px var(--g,#b6fff2))}
+.pfish.flash{filter:brightness(2) drop-shadow(0 0 18px #fff)}
+.pcoin{position:absolute;left:0;top:0;font-size:30px;padding:10px;cursor:pointer;touch-action:manipulation;user-select:none;will-change:transform;filter:drop-shadow(0 0 10px #ffd56b)}
+.hint{position:absolute;left:10px;right:10px;bottom:8px;z-index:6;text-align:center;font-size:13px;font-weight:700;background:#031428cc;border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.pop{position:absolute;z-index:8;font-weight:900;color:var(--gold);text-shadow:0 2px 6px #000a;animation:up .9s ease-out forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.catch{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#02142acc;text-align:center;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.catch .big{font-size:84px;animation:jump .7s ease-out}
+@keyframes jump{0%{transform:scale(.3) translateY(60px)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.chip{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:900;color:#04202e;margin-top:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:140px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.card+.card{margin-top:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.ch h2{font-size:18px;margin:0}
+.small{font-size:13px;color:var(--mut)}
+.dots{display:flex;gap:5px;margin:8px 0}.dots i{flex:1;height:7px;border-radius:9px;background:#00122399}.dots i.on{background:linear-gradient(90deg,var(--aqua),var(--cyan))}.dots i.cur{background:var(--gold)}
+.tag{display:inline-block;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:#ffffff1a;color:var(--aqua);letter-spacing:.5px}
+.qtext{font-size:18px;font-weight:800;line-height:1.35;margin:10px 0 14px}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{text-align:left;color:var(--white);background:#0b4468;box-shadow:none;border:1px solid var(--line);font-weight:650;padding:12px 14px}
+.opts.two .opt{text-align:center;font-size:17px;font-weight:900;padding:16px}
+.opt:hover:not(:disabled){background:#12608a}
+.opt.ok{background:#0f6b4b;border-color:var(--ok)}.opt.bad{background:#7a2a45;border-color:var(--bad)}.opt.pick{background:#1c5a85;border-color:var(--aqua)}.opt.gone{opacity:.25;text-decoration:line-through}
+.fb{margin-top:12px;padding:12px;border-radius:14px;background:#06304f;border:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.fb b.g{color:var(--ok)}.fb b.r{color:var(--bad)}
+.combo{color:var(--gold);font-weight:900}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:9px 6px;font-size:13px;background:#ffffff14;color:#fff;box-shadow:none;border:1px solid var(--line)}.tabs button.on{background:linear-gradient(135deg,#9ffbe8,#4fd1e6);color:#04202e}
+.shop{display:grid;gap:8px}.item{display:flex;gap:10px;align-items:center;background:#06304f;border:1px solid var(--line);border-radius:14px;padding:10px}.item .ic{font-size:30px}.item .tx{flex:1;font-size:13px}.item .tx b{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc{border:1px solid var(--line);background:#06304f;border-radius:14px;text-align:center;padding:10px 4px;font-size:11.5px;font-weight:800}.fc .e{font-size:30px}.fc.lock{opacity:.4;filter:grayscale(1)}
+.bd{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:#06304f;border:1px solid var(--line);margin-bottom:7px}.bd.lock{opacity:.4;filter:grayscale(1)}.bd .ic{font-size:26px}
+.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#010b17ee;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#0c5577,#06223d);border:1px solid var(--aqua);border-radius:24px;padding:22px}
+.modal h2{margin:0 0 6px}.modal input,.modal textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--cyan);background:#052a46;color:#fff;font:inherit;margin:5px 0 10px}
+.modal label{font-size:12px;font-weight:800;color:var(--mut)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat3 div{background:#06304f;border-radius:14px;padding:10px;text-align:center}.stat3 b{display:block;font-size:24px;color:var(--aqua)}.stat3 span{font-size:11px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#0b3a5c;border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px #000a;animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px 12px}
+.linkbtn{background:none;border:0;box-shadow:none;color:var(--aqua);text-decoration:underline;padding:4px;font-weight:600;font-size:12px}
+#adminView{position:fixed;inset:0;z-index:100;overflow:auto;background:linear-gradient(#06284a,#031428);color:#effcff}
+#adminView *{box-sizing:border-box}
+.a-wrap{max-width:1080px;margin:auto;padding:16px 14px 60px}
+.a-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#adminView h1{margin:6px 0 2px;font-size:24px}#adminView .a-sub{color:#a9d8e6;font-size:13px;margin-bottom:12px}
+.a-card{background:rgba(8,34,62,.88);border:1px solid #4fd1e644;border-radius:18px;padding:14px;margin-top:14px}
+#adminView h2{font-size:17px;margin:0 0 10px}
+#adminView input,#adminView select,#adminView textarea{padding:10px;border-radius:10px;border:1px solid #4fd1e655;background:#052a46;color:#fff;font:inherit;width:100%;margin:4px 0 10px}
+#adminView label{font-size:12px;color:#a9d8e6;font-weight:800}
+#adminView button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;color:#04202e;background:linear-gradient(135deg,#9ffbe8,#4fd1e6);box-shadow:none}
+#adminView button.sec{background:#e6faff}#adminView button.ghost{background:#ffffff14;color:#fff;border:1px solid #4fd1e655}#adminView button.dng{background:#fb7185}
+.a-tabs{display:flex;gap:6px;margin-bottom:12px}.a-tabs button{flex:1;background:#ffffff14!important;color:#fff!important;border:1px solid #4fd1e655!important}.a-tabs button.on{background:linear-gradient(135deg,#9ffbe8,#4fd1e6)!important;color:#04202e!important}
+.a-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.a-row>*{flex:1;min-width:140px}
+.a-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.a-stat{background:#06304f;border-radius:14px;padding:12px;text-align:center}.a-stat b{display:block;font-size:26px;color:#7ff5e0}.a-stat span{font-size:12px;color:#a9d8e6}
+.a-tw{overflow-x:auto}#adminView table{width:100%;border-collapse:collapse;font-size:13.5px}#adminView th,#adminView td{padding:8px 9px;text-align:left;border-bottom:1px solid #ffffff22;white-space:nowrap}#adminView th{color:#ffd56b}
+#adminView tr.click{cursor:pointer}#adminView tr.click:hover{background:#ffffff10}
+.a-bar{height:8px;border-radius:9px;background:#001d31;display:inline-block;width:80px;vertical-align:middle;margin-right:6px;overflow:hidden}.a-bar i{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#ffd56b,#34d399)}
+.a-msg{font-size:13px;margin-top:6px}.a-err{color:#fb7185}.a-ok{color:#34d399}.a-hide{display:none!important}
+.a-qc{background:#06304f;border-radius:14px;padding:12px;margin-bottom:10px}.a-qc .t{font-weight:800;margin-bottom:6px}
+.a-opt{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.a-opt .l{flex:0 0 46%}.a-opt .b{flex:1;height:10px;background:#001d31;border-radius:9px;overflow:hidden}.a-opt .b i{display:block;height:100%;background:#4fd1e6}.a-opt.c .b i{background:#34d399}
+.a-tag{font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;background:#ffffff1a;color:#7ff5e0}
+.a-refl{background:#06304f;border-left:4px solid #ffd56b;border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}.a-refl small{color:#a9d8e6}
+.a-flag{color:#ffd56b;font-weight:800}
+.mot{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#ffd56b22,#ff8fc722);border:1px solid #ffd56b66;font-weight:700;font-size:14px;line-height:1.4}
+.mot.big{font-size:15.5px;text-align:center;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="hbar">
+  <div class="logo" onclick="logoTap()" style="user-select:none;-webkit-user-select:none">🎣 FISHING<br><span>FOR EQUALITY</span></div>
+  <div class="pills"><div class="pill">🪙 <b id="coins">0</b></div><div class="pill" id="rank">Pemula Laut</div><div class="pill">✨ <b id="xp">0</b> XP</div></div>
+ </div>
+ <div class="xpbar"><i id="xpfill"></i></div>
+</header>
+<main>
+ <div class="layout">
+  <section>
+   <div class="scene" id="scene">
+    <div class="rays"></div><div class="surface"></div><div class="boat">🛶</div><div class="line"></div>
+    <div class="bubble" style="left:12%;animation-delay:0s"></div><div class="bubble" style="left:70%;animation-delay:2s"></div><div class="bubble" style="left:45%;animation-delay:4s"></div>
+    <div class="sand"></div><div class="deco" style="left:7%">🪸</div><div class="deco" style="right:8%">🌿</div><div class="deco" style="left:44%;font-size:30px">🐚</div>
+    <div class="pond" id="pond"></div>
+    <div class="hint" id="hint">Tekan <b>MANCING</b> untuk mulai! 🌊</div>
+    <div class="catch hidden" id="catchpop"></div>
+   </div>
+   <div class="actions">
+    <button id="fishBtn" onclick="startCast()">🎣 MANCING!</button>
+    <button class="alt" onclick="switchTab('koleksi');document.getElementById('side').scrollIntoView({behavior:'smooth'})">🐟 Koleksi</button>
+   </div>
+  </section>
+  <section id="side">
+   <div class="card" id="quiz"></div>
+   <div class="card">
+    <div class="tabs"><button class="on" data-t="toko" onclick="switchTab('toko')">🛒 Toko</button><button data-t="koleksi" onclick="switchTab('koleksi')">🐟 Koleksi</button><button data-t="lencana" onclick="switchTab('lencana')">🏅 Lencana</button></div>
+    <div id="tab"></div>
+   </div>
+  </section>
+ </div>
+ <footer>Fishing for Equality • game edukasi kesetaraan gender<br><button class="linkbtn" onclick="askName(true)">Ganti nama pemain</button> • <button class="linkbtn" onclick="ADM.open()">🔒 Masuk Guru BK</button></footer>
+</main>
+<div id="modalRoot"></div>
+<div id="adminView" class="a-hide">
+<div class="a-wrap">
+ <div class="a-top"><div><h1>📊 Dashboard Guru BK</h1><div class="a-sub">Khusus guru BK. Data bersifat rahasia.</div></div><button class="ghost" onclick="ADM.close()">✕ Keluar</button></div>
+
+ <div class="a-card">
+  <h2>📥 Sumber Data</h2>
+  <div class="a-tabs"><button id="a_tS" class="on" onclick="ADM.srcTab('s')">Google Sheets (otomatis)</button><button id="a_tC" onclick="ADM.srcTab('c')">Tempel kode dari siswa</button></div>
+  <div id="a_pS">
+   <div id="a_urlWrap"><label>Alamat Web App (Apps Script)</label><input id="a_url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+   <label>Kunci rahasia guru BK</label><input id="a_key" type="password" placeholder="Kunci yang kamu isi di Apps Script" autocomplete="off">
+   <div class="a-row"><button onclick="ADM.loadSheets()">Masuk &amp; Muat Data</button></div>
+  </div>
+  <div id="a_pC" class="a-hide">
+   <label>Tempel kode hasil dari siswa (boleh banyak sekaligus, termasuk teks WhatsApp-nya)</label>
+   <textarea id="a_codes" rows="4" placeholder="FFE1.xxxxx ..."></textarea>
+   <div class="a-row"><button onclick="ADM.addCodes()">Tambahkan</button><button class="dng" onclick="ADM.clearCodes()">Hapus semua kode tersimpan</button></div>
+   <div class="a-sub" style="margin-top:6px">Kode hanya disimpan di browser ini.</div>
+  </div>
+  <div class="a-msg" id="a_msg"></div>
+ </div>
+
+ <div id="a_dash" class="a-hide">
+  <div class="a-card"><div class="a-row">
+   <div><label>Filter kelas</label><select id="a_fClass" onchange="ADM.render()"></select></div>
+   <div><label>Cari nama</label><input id="a_fName" oninput="ADM.render()" placeholder="ketik nama..."></div>
+   <button class="ghost" onclick="ADM.refresh()">🔄 Muat ulang</button><button class="sec" onclick="ADM.exportCsv()">⬇️ Unduh CSV</button>
+  </div></div>
+  <div class="a-card"><div class="a-stats" id="a_stats"></div></div>
+  <div class="a-card"><h2>👥 Ringkasan Siswa</h2><div class="a-sub">Klik nama siswa untuk melihat semua jawabannya.</div><div class="a-tw"><table id="a_tbl"></table></div></div>
+  <div class="a-card a-hide" id="a_detail"></div>
+  <div class="a-card"><h2>🧠 Per Soal</h2><div class="a-sub">Diurutkan dari yang paling sulit. Untuk soal pendapat, lihat sebaran jawaban kelas.</div><div id="a_qs"></div></div>
+  <div class="a-card"><h2>📝 Refleksi Siswa</h2><div id="a_refs"></div></div>
+ </div>
+</div></div>
+
+
+<script>
+/* ================== DATA ================== */
+const Q = [
+{"id":1,"t":"skenario","q":"Di grup chat kelas, seorang teman cowok nulis: “Cewek kok ikut futsal, nanti cuma ngerepotin tim.” Apa responsmu?","opts":["Ikut ketawa biar suasana nggak canggung","Diam aja, bukan urusanku","Bilang santai: siapa pun boleh ikut, yang dinilai kemampuan main, bukan gender","Ledek balik cowok yang main buruk"],"c":2,"ex":"Menegur dengan santai tapi jelas membantu menghentikan stereotip tanpa bikin suasana jadi panas. Tertawa atau diam bisa dianggap setuju."},
+{"id":2,"t":"skenario","q":"Pemilihan pengurus OSIS: dari tahun ke tahun, cowok otomatis jadi ketua dan cewek jadi sekretaris atau bendahara. Cara yang paling adil?","opts":["Tetap begitu saja, sudah tradisi","Pilih lewat minat, kemampuan, dan voting terbuka","Balik saja: semua ketua harus cewek","Diundi berdasarkan gender"],"c":1,"ex":"Posisi sebaiknya ditentukan oleh minat, kemampuan, dan proses yang adil, bukan kebiasaan atau gender."},
+{"id":3,"t":"skenario","q":"Temanmu (cowok) menangis setelah timnya kalah lomba. Ada yang bilang, “Cowok kok nangis, lemah banget.” Respons terbaik?","opts":["Ikut bilang “iya, cengeng”","Bilang bahwa emosi itu wajar buat siapa pun, lalu temani dia","Rekam dan upload ke story","Pura-pura nggak lihat"],"c":1,"ex":"Semua orang punya emosi. Anggapan “cowok tidak boleh menangis” membuat banyak laki-laki memendam perasaan dan sulit meminta bantuan."},
+{"id":4,"t":"skenario","q":"Di rumah, adik perempuanmu selalu disuruh cuci piring, sementara kakak laki-laki bebas main gim. Cara yang adil?","opts":["Tugas dibagi lewat jadwal dan kesepakatan semua anggota keluarga","Perempuan memang yang mengurus dapur","Laki-laki bebas tugas, kan nanti kerja","Siapa yang lebih dulu protes yang menang"],"c":0,"ex":"Pekerjaan rumah adalah tanggung jawab bersama. Jadwal dan kesepakatan membuat pembagiannya adil dan terukur."},
+{"id":5,"t":"skenario","q":"Kakak kelas mengomentari tubuh teman cewekmu di lorong: “Seksi banget, wajar digodain.” Temanmu terlihat nggak nyaman. Yang paling tepat?","opts":["Senyum aja biar nggak ribet","Bilang itu bukan pujian, temani temanmu, dan dukung dia lapor ke guru BK kalau perlu","Bilang temanmu harusnya pakai baju lain","Lihat saja dari jauh"],"c":1,"ex":"Komentar tentang tubuh yang membuat orang tidak nyaman adalah pelecehan. Yang bertanggung jawab adalah pelakunya, bukan pakaian korban."},
+{"id":6,"t":"skenario","q":"Ada seleksi tim robotik. Salah satu guru bilang, “Sebaiknya cowok saja, cewek di bagian desain.” Siswi yang tertarik ingin ikut seleksi. Kamu?","opts":["Dukung dia ikut: seleksi harus berdasarkan minat dan kemampuan","Sarankan ikut tim desain saja","Biarkan, gurunya yang tahu","Ajak dia ikut ekskul lain"],"c":0,"ex":"Kesempatan seharusnya terbuka untuk semua yang berminat dan mampu, tanpa dibatasi gender."},
+{"id":7,"t":"skenario","q":"Di medsos ada unggahan viral: “Korban pelecehan pasti salah, siapa suruh pakaiannya begitu.” Kamu mau komentar apa?","opts":["Like dan share","Bilang bahwa pelaku yang bertanggung jawab, bukan korban","Komentar ejekan ke korban","Scroll saja"],"c":1,"ex":"Menyalahkan korban (victim blaming) membuat korban takut bersuara. Tanggung jawab selalu ada pada pelaku."},
+{"id":8,"t":"skenario","q":"Dua karyawan dengan jabatan, pengalaman, dan kinerja yang sama digaji berbeda karena yang satu perempuan. Prinsip yang benar?","opts":["Gaji ditentukan peran, kinerja, dan pengalaman, bukan gender","Wajar saja, sudah biasa","Laki-laki harus lebih tinggi karena menafkahi","Gaji perempuan harus lebih tinggi"],"c":0,"ex":"Upah yang setara untuk pekerjaan yang setara adalah bagian dari kesetaraan gender di dunia kerja."},
+{"id":9,"t":"skenario","q":"Sahabat cowokmu bercita-cita jadi penari atau penata rias, tapi keluarganya bilang “itu kerjaan cewek.” Dia curhat padamu. Kamu?","opts":["Bilang cita-cita tidak punya gender, lalu bantu cari info komunitas dan peluangnya","Sarankan ganti cita-cita biar aman","Bercanda soal itu di depan teman lain","Bilang keluarganya pasti benar"],"c":0,"ex":"Dukungan teman bisa sangat berarti. Minat dan bakat tidak ditentukan oleh gender."},
+{"id":10,"t":"skenario","q":"Pasanganmu selalu mengecek HP-mu dan mengatur kamu boleh berteman dengan siapa, dengan alasan “karena sayang.” Ini sebenarnya…","opts":["Bentuk kontrol, bukan hubungan yang setara. Perlu dibicarakan atau cari dukungan","Tanda cinta yang wajar","Wajar, pasangan harus nurut","Biasa kalau cewek yang diatur"],"c":0,"ex":"Hubungan yang sehat saling menghormati batas dan kebebasan. Kontrol berlebihan bisa jadi tanda hubungan yang tidak sehat."},
+{"id":11,"t":"mitos","q":"“Perempuan terlalu emosional, jadi tidak cocok jadi pemimpin.”","opts":["Mitos","Fakta"],"c":0,"ex":"Mitos. Kepemimpinan ditentukan oleh keterampilan, karakter, dan pengalaman. Semua gender punya emosi dan bisa memimpin dengan baik."},
+{"id":12,"t":"mitos","q":"“Kesetaraan gender berarti semua orang mendapat hak, kesempatan, dan perlakuan yang adil tanpa dibatasi gendernya.”","opts":["Mitos","Fakta"],"c":1,"ex":"Fakta. Kesetaraan bukan berarti semua orang harus sama, tapi tidak ada yang dibatasi hanya karena gendernya."},
+{"id":13,"t":"mitos","q":"“Laki-laki tidak mungkin jadi korban pelecehan atau kekerasan.”","opts":["Mitos","Fakta"],"c":0,"ex":"Mitos. Siapa pun bisa menjadi korban. Anggapan ini membuat korban laki-laki malu dan enggan melapor."},
+{"id":14,"t":"mitos","q":"“Siswa perempuan dan laki-laki sama-sama mampu berprestasi di sains, teknologi, olahraga, maupun seni.”","opts":["Mitos","Fakta"],"c":1,"ex":"Fakta. Kemampuan dan minat tidak ditentukan oleh gender."},
+{"id":15,"t":"mitos","q":"“Kesetaraan gender berarti perempuan harus selalu diutamakan di atas laki-laki.”","opts":["Mitos","Fakta"],"c":0,"ex":"Mitos. Kesetaraan berarti adil untuk semua, bukan memberi keistimewaan pada satu gender."},
+{"id":16,"t":"mitos","q":"“Pekerjaan rumah tangga adalah tanggung jawab bersama seluruh anggota keluarga.”","opts":["Mitos","Fakta"],"c":1,"ex":"Fakta. Berbagi tugas rumah secara adil melatih tanggung jawab dan saling menghargai."},
+{"id":17,"t":"opini","q":"Seberapa sering kamu melihat orang dibatasi atau diejek karena gendernya (di sekolah, rumah, atau medsos)?","opts":["Sering","Kadang-kadang","Jarang","Belum pernah"],"ex":"Terima kasih sudah jujur. Tidak ada jawaban benar atau salah di sini."},
+{"id":18,"t":"opini","q":"Kalau melihat temanmu diperlakukan tidak adil karena gender, biasanya kamu…","opts":["Langsung membela","Cerita ke guru atau orang dewasa yang dipercaya","Diam karena takut atau bingung","Belum tahu harus bagaimana"],"ex":"Semua jawaban wajar. Kamu bisa belajar langkah aman: dukung temanmu, catat kejadian, dan bicara dengan orang dewasa tepercaya."},
+{"id":19,"t":"opini","q":"Hal apa yang paling ingin kamu ubah di lingkungan sekolah?","opts":["Candaan dan ledekan berbau gender","Pembagian peran atau tugas yang itu-itu saja","Kesempatan ikut ekskul dan lomba","Rasa aman dari pelecehan"],"ex":"Pendapatmu penting. Hal-hal ini bisa jadi bahan diskusi bersama di kelas."},
+{"id":20,"t":"opini","q":"Seberapa nyaman kamu bercerita ke guru BK kalau mengalami atau melihat masalah seperti ini?","opts":["Nyaman","Ragu-ragu","Belum nyaman","Lebih nyaman ke orang lain"],"ex":"Terima kasih. Guru BK ada untuk mendengarkan, dan kamu boleh bercerita kapan pun kamu merasa siap."}
+];
+const QMAP = Object.fromEntries(Q.map(q=>[q.id,q]));
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPk1zNb4nf152Nfafr3wIps1ZXTbUalKTaFCG-MS_6Mt7yhCIfne6ckrszz4qJgaRnbg/exec";   // <- tempel alamat Web App Google Apps Script di sini (lihat panduan)
+const FISH=[
+ {n:"Ikan Kembung",e:"🐟",r:"Biasa",w:20,c:"#b6fff2"},{n:"Ikan Badut",e:"🐠",r:"Biasa",w:20,c:"#b6fff2"},{n:"Udang Pelangi",e:"🦐",r:"Biasa",w:15,c:"#b6fff2"},
+ {n:"Ikan Buntal",e:"🐡",r:"Langka",w:14,c:"#7fd4ff"},{n:"Cumi Neon",e:"🦑",r:"Langka",w:14,c:"#7fd4ff"},
+ {n:"Gurita Cerdas",e:"🐙",r:"Epik",w:6,c:"#ff8fc7"},{n:"Hiu Ramah",e:"🦈",r:"Epik",w:6,c:"#ff8fc7"},
+ {n:"Paus Biru",e:"🐋",r:"Legendaris",w:2.5,c:"#ffd56b"},{n:"Naga Laut",e:"🐉",r:"Legendaris",w:2.5,c:"#ffd56b"}
+];
+const RAR={Biasa:{taps:1,bonus:0,sp:55,size:50,col:"#b6fff2"},Langka:{taps:1,bonus:5,sp:80,size:50,col:"#7fd4ff"},Epik:{taps:2,bonus:10,sp:95,size:56,col:"#ff8fc7"},Legendaris:{taps:3,bonus:20,sp:120,size:68,col:"#ffd56b"}};
+const ORDER=["Biasa","Langka","Epik","Legendaris"];
+const RANKS=[[0,"Pemula Laut"],[100,"Penjelajah"],[250,"Pemancing Handal"],[450,"Pejuang Kesetaraan"],[700,"Legenda Samudra"]];
+const BADGES=[
+ {id:"first",ic:"🎣",n:"Tangkapan Pertama",d:"Tangkap ikan pertamamu"},
+ {id:"combo3",ic:"🔥",n:"Kombo x3",d:"3 jawaban benar berturut-turut"},
+ {id:"collector",ic:"📖",n:"Kolektor",d:"Kumpulkan 5 jenis ikan"},
+ {id:"myth",ic:"🧠",n:"Pemburu Mitos",d:"Jawab 3 Mitos/Fakta dengan benar"},
+ {id:"voice",ic:"💬",n:"Suara Jujur",d:"Jawab 3 pertanyaan pendapat"},
+ {id:"legend",ic:"🐉",n:"Penakluk Legenda",d:"Tangkap ikan Legendaris"}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ================== STATE ================== */
+const DEF={coins:0,xp:0,inv:{bait:0,fifty:0},caught:[],badges:[],stats:{myth:0,opini:0},streak:0,round:null,roundNo:0,player:null};
+let S;
+function loadState(){try{const j=JSON.parse(localStorage.getItem("ffe2")||"{}");S=Object.assign(JSON.parse(JSON.stringify(DEF)),j);S.inv=Object.assign({bait:0,fifty:0},S.inv);S.stats=Object.assign({myth:0,opini:0},S.stats)}catch(e){S=JSON.parse(JSON.stringify(DEF))}}
+function saveState(){try{localStorage.setItem("ffe2",JSON.stringify(S))}catch(e){}renderHUD()}
+loadState();
+let busy=false,cur=null,pendingFish=null,answered=false,hidden50=[],tabNow="toko";
+
+function rankOf(xp){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}}return{r,nx}}
+function renderHUD(){
+ $("coins").textContent=S.coins;$("xp").textContent=S.xp;
+ const {r,nx}=rankOf(S.xp);$("rank").textContent="🏆 "+r[1];
+ $("xpfill").style.width=(nx?Math.min(100,(S.xp-r[0])/(nx[0]-r[0])*100):100)+"%";
+ renderTab();
+}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function giveBadge(id){if(S.badges.includes(id))return;S.badges.push(id);const b=BADGES.find(x=>x.id===id);toast(b.ic+" Lencana baru: "+b.n+"!")}
+
+/* ================== ROUND ================== */
+function newRound(){
+ const g=t=>shuffle(Q.filter(q=>q.t===t).map(q=>q.id));
+ const ids=shuffle([...g("skenario").slice(0,5),...g("mitos").slice(0,3),...g("opini").slice(0,2)]);
+ S.roundNo++;S.round={no:S.roundNo,ids,i:0,ans:[],score:0,scored:0,correct:0,xp0:S.xp};saveState();
+}
+function sendRow(row){
+ if(!SCRIPT_URL||!S.player)return;
+ const body=Object.assign({nama:S.player.nama,kelas:S.player.kelas,putaran:S.round?S.round.no:S.roundNo},row);
+ try{fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}
+}
+
+/* ================== IDENTITAS ================== */
+function askName(force){
+ if(S.player&&!force)return;
+ const root=$("modalRoot");
+ root.innerHTML='<div class="modalback"><div class="modal"><div style="font-size:54px;text-align:center">🎣</div><h2 style="text-align:center">Siap jadi Pemancing Kesetaraan?</h2><p class="small" style="text-align:center">Isi dulu ya. Gunakan nama panggilan saja.</p><label>Nama panggilan</label><input id="pName" maxlength="30" placeholder="Contoh: Dina" autocomplete="off"><label>Kelas</label><input id="pClass" maxlength="15" placeholder="Contoh: X-2 atau 10A" autocomplete="off"><div class="fb" style="margin-top:0">🔒 <b>Catatan:</b> jawabanmu dapat dilihat oleh guru BK untuk membantu memahami kelas. Tidak ada nilai ujian di sini. Jangan menulis nama atau data pribadi orang lain.</div><div class="actions"><button id="pGo">Mulai 🚀</button></div><p class="small" id="pErr" style="color:var(--bad);text-align:center;margin:8px 0 0"></p></div></div>';
+ const n=$("pName"),c=$("pClass");if(S.player){n.value=S.player.nama;c.value=S.player.kelas}
+ $("pGo").onclick=()=>{const nama=n.value.trim(),kelas=c.value.trim().toUpperCase();if(!nama||!kelas){$("pErr").textContent="Nama dan kelas wajib diisi ya.";return}S.player={nama,kelas};saveState();root.innerHTML="";renderQuizIdle()};
+}
+
+/* ================== MANCING ================== */
+let fishes=[],coinsEl=[],raf=null,lastT=0,coinT=2;
+function pickFish(min){
+ const mi=min?ORDER.indexOf(min):0;
+ const pool=FISH.filter(f=>ORDER.indexOf(f.r)>=mi);const tot=pool.reduce((s,f)=>s+f.w,0);let x=Math.random()*tot;
+ for(const f of pool){x-=f.w;if(x<=0)return f}return pool[0];
+}
+function startCast(){
+ if(!S.player){askName();return}
+ if(busy||pendingFish)return;
+ if(!S.round)newRound();
+ if(S.round.i>=S.round.ids.length){showSummary();return}
+ busy=true;$("fishBtn").disabled=true;$("fishBtn").textContent="🌊 Ketuk ikannya!";$("scene").classList.add("cast");
+ $("hint").textContent="Ketuk ikan untuk menangkapnya. Ikan langka bergerak lebih liar ✨ dan 🪙 emas jangan dilewatkan!";
+ const pond=$("pond");pond.innerHTML="";fishes=[];coinsEl=[];
+ const W=pond.clientWidth,H=pond.clientHeight;
+ let bait=false;if(S.inv.bait>0){S.inv.bait--;bait=true;saveState();toast("🪱 Umpan Langka dipakai!")}
+ for(let i=0;i<6;i++){
+  const f=pickFish(bait&&i<3?"Langka":null),r=RAR[f.r];
+  const el=document.createElement("div");el.className="pfish";el.textContent=f.e;el.style.fontSize=r.size+"px";el.style.setProperty("--g",f.c);
+  const o={el,f,r,taps:r.taps,x:rnd(0,Math.max(10,W-r.size-20)),y:rnd(8,Math.max(20,H-r.size-30)),by:0,dir:Math.random()<.5?1:-1,sp:r.sp*rnd(.8,1.2),ph:rnd(0,6.28),t:0,ty:0,nt:0,cd:rnd(.5,2),dash:0,size:r.size,gone:false};
+  o.by=o.y;o.ty=o.y;
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();hitFish(o,ev)});
+  pond.appendChild(el);fishes.push(o);
+ }
+ coinT=1.5;lastT=performance.now();raf=requestAnimationFrame(tick);
+}
+function tick(now){
+ if(!busy)return;
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ const pond=$("pond"),W=pond.clientWidth,H=pond.clientHeight;
+ for(const o of fishes){
+  if(o.gone)continue;o.t+=dt;let sp=o.sp;
+  if(o.f.r==="Epik"){o.cd-=dt;if(o.cd<=0){o.dash=.4;o.cd=rnd(1.4,2.4)}if(o.dash>0){sp*=3;o.dash-=dt}}
+  o.x+=o.dir*sp*dt;const mx=Math.max(20,W-o.size-16);
+  if(o.x>=mx){o.x=mx;o.dir=-1}else if(o.x<=0){o.x=0;o.dir=1}
+  if(o.f.r==="Biasa"){o.y=o.by+Math.sin(o.t*1.6+o.ph)*14}
+  else{if(o.t>=o.nt){o.ty=rnd(6,Math.max(20,H-o.size-26));o.nt=o.t+rnd(.7,1.5)}o.y+=(o.ty-o.y)*Math.min(1,dt*(o.f.r==="Langka"?2.2:3.5))}
+  o.el.style.transform="translate("+o.x+"px,"+o.y+"px) scaleX("+(o.dir>0?-1:1)+")";
+ }
+ coinT-=dt;if(coinT<=0&&coinsEl.length<2){spawnCoin(W,H);coinT=rnd(3,6)}
+ for(const c of coinsEl){c.y-=c.v*dt;c.el.style.transform="translate("+c.x+"px,"+c.y+"px)";if(c.y<-40){c.el.remove();c.dead=true}}
+ coinsEl=coinsEl.filter(c=>!c.dead);
+ raf=requestAnimationFrame(tick);
+}
+function spawnCoin(W,H){
+ const el=document.createElement("div");el.className="pcoin";el.textContent="🪙";
+ const c={el,x:rnd(10,Math.max(20,W-50)),y:H-20,v:rnd(50,75)};
+ el.addEventListener("pointerdown",ev=>{ev.preventDefault();if(c.dead)return;c.dead=true;el.remove();S.coins+=3;saveState();pop("+3 🪙",c.x,c.y+80)});
+ $("pond").appendChild(el);coinsEl.push(c);
+}
+function pop(t,x,y){const d=document.createElement("div");d.className="pop";d.textContent=t;d.style.left=x+"px";d.style.top=y+"px";$("scene").appendChild(d);setTimeout(()=>d.remove(),900)}
+function hitFish(o,ev){
+ if(!busy||o.gone)return;
+ o.taps--;
+ if(o.taps>0){
+  o.el.classList.add("flash");setTimeout(()=>o.el.classList.remove("flash"),140);
+  if(o.f.r==="Legendaris"){o.el.style.opacity=0;setTimeout(()=>{o.x=rnd(0,Math.max(10,$("pond").clientWidth-o.size-20));o.y=rnd(8,Math.max(20,$("pond").clientHeight-o.size-30));o.el.style.opacity=1},220)}
+  else{o.dir*=-1;o.sp*=1.15}
+  $("hint").textContent="💥 Kena! Tinggal "+o.taps+" ketukan lagi untuk "+o.f.n+"!";
+  return;
+ }
+ o.gone=true;busy=false;cancelAnimationFrame(raf);
+ $("pond").innerHTML="";$("scene").classList.remove("cast");
+ pendingFish=o.f;
+ const cp=$("catchpop");cp.innerHTML='<div class="big">'+o.f.e+'</div><div style="font-size:22px;font-weight:900;margin-top:6px">'+esc(o.f.n)+'</div><span class="chip" style="background:'+RAR[o.f.r].col+'">'+o.f.r.toUpperCase()+'</span><div class="small" style="margin-top:10px">Jawab pertanyaan untuk menyimpannya!</div>';
+ cp.classList.remove("hidden");
+ setTimeout(()=>{cp.classList.add("hidden");showQuestion()},1100);
+}
+
+/* ================== KATA SEMANGAT ================== */
+const MOT_OK=["Keren! Kamu paham betul situasinya 👏","Mantap! Pilihanmu menunjukkan kamu peduli pada keadilan 💙","Tepat sekali! Terus pertahankan ya 🔥","Hebat! Sikap seperti ini bikin lingkungan jadi lebih aman untuk semua ✨","Bagus! Satu langkah kecilmu berarti besar 🌊"];
+const MOT_BAD=["Tidak apa-apa, belajar itu memang proses. Yang penting kamu mau mencoba 💪","Belum pas, tapi kamu jadi tahu sekarang. Itu sudah kemajuan 🌱","Jangan menyerah! Soal berikutnya pasti bisa lebih baik 🚀","Salah itu wajar. Yang hebat adalah mau belajar lagi ⭐"];
+const MOT_OPINI=["Terima kasih sudah jujur. Pendapatmu berharga 💬","Suaramu penting. Kamu sudah berani menyampaikannya 🌟","Apa pun jawabanmu, kamu tidak sendirian. Kamu selalu bisa bercerita ke guru BK 🤝"];
+const pickMsg=a=>a[Math.floor(Math.random()*a.length)];
+function roundMsg(p){
+ if(p>=80)return "🌟 Luar biasa! Kamu pejuang kesetaraan sejati. Bagikan sikap adilmu ke teman-teman di sekitarmu!";
+ if(p>=50)return "👏 Bagus sekali! Kamu sudah di jalur yang tepat. Main lagi untuk menaklukkan soal-soal lainnya!";
+ return "💪 Terima kasih sudah berusaha! Setiap orang belajar dengan caranya sendiri. Coba lagi putaran baru, kamu pasti makin jago!";
+}
+
+/* ================== SOAL ================== */
+function dotsHtml(){const R=S.round;return '<div class="dots">'+R.ids.map((_,i)=>'<i class="'+(i<R.i?"on":(i===R.i?"cur":""))+'"></i>').join("")+'</div>'}
+function renderQuizIdle(){
+ if(!S.player){$("quiz").innerHTML='<div class="ch"><h2>📜 Tantangan</h2></div><div class="fb">Tekan <b>MANCING</b> dulu ya untuk memulai.</div>';return}
+ const R=S.round;
+ $("quiz").innerHTML='<div class="ch"><h2>📜 Tantangan</h2><span class="tag">PUTARAN '+(R?R.no:S.roundNo+1)+'</span></div>'+(R?dotsHtml()+'<div class="small">Soal '+Math.min(R.i+1,R.ids.length)+' dari '+R.ids.length+'</div>':'')+
+  '<div class="fb">Halo, <b>'+esc(S.player.nama)+'</b> 👋<br>Tangkap ikan, lalu jawab situasi nyata seputar kesetaraan gender. Jawab benar berturut-turut untuk <span class="combo">kombo 🔥</span> dan XP lebih besar!</div>';
+}
+function showQuestion(){
+ const R=S.round,q=QMAP[R.ids[R.i]];cur=q;answered=false;hidden50=[];
+ const tn={skenario:"SITUASI",mitos:"MITOS ATAU FAKTA",opini:"PENDAPATMU"}[q.t];
+ const f=pendingFish;
+ let h='<div class="ch"><h2>'+f.e+' '+esc(f.n)+'</h2><span class="chip" style="background:'+RAR[f.r].col+';margin:0">'+f.r.toUpperCase()+'</span></div>'+dotsHtml()+
+  '<div class="small">Soal '+(R.i+1)+' dari '+R.ids.length+(S.streak>=2?' • <span class="combo">🔥 Kombo '+S.streak+'</span>':'')+'</div>'+
+  '<span class="tag" style="margin-top:8px">'+tn+'</span><div class="qtext">'+esc(q.q)+'</div><div class="opts'+(q.t==="mitos"?" two":"")+'" id="opts"></div><div id="tools"></div><div id="fbk"></div>';
+ $("quiz").innerHTML=h;
+ const box=$("opts");q.opts.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.id="o"+i;b.textContent=(q.t==="mitos"?"":String.fromCharCode(65+i)+". ")+t;b.onclick=()=>answer(i);box.appendChild(b)});
+ if(q.t==="skenario"&&S.inv.fifty>0){$("tools").innerHTML='<div style="margin-top:10px"><button class="ghost" id="b50" onclick="use50()">🎯 Pakai 50/50 ('+S.inv.fifty+')</button></div>'}
+ if(q.t==="opini")$("tools").innerHTML='<div class="small" style="margin-top:10px">Tidak ada jawaban benar atau salah. Pilih yang paling sesuai denganmu.</div>';
+}
+function use50(){
+ if(answered||S.inv.fifty<1)return;S.inv.fifty--;
+ const wrong=cur.opts.map((_,i)=>i).filter(i=>i!==cur.c);
+ hidden50=shuffle(wrong).slice(0,Math.max(1,Math.floor(wrong.length/2)+(wrong.length>=3?0:0)));
+ hidden50=shuffle(wrong).slice(0,wrong.length>=3?2:1);
+ hidden50.forEach(i=>{const b=$("o"+i);b.classList.add("gone");b.disabled=true});
+ $("tools").innerHTML="";saveState();
+}
+function answer(i){
+ if(answered)return;answered=true;
+ const q=cur,R=S.round,f=pendingFish;
+ [...document.querySelectorAll("#opts .opt")].forEach(b=>b.disabled=true);
+ let ok=null,gain=0,coin=0,note="";
+ if(q.t==="opini"){
+  S.stats.opini++;gain=10;coin=5;$("o"+i).classList.add("pick");
+  if(S.stats.opini>=3)giveBadge("voice");
+ }else{
+  ok=i===q.c;R.scored++;
+  $("o"+q.c).classList.add("ok");if(!ok)$("o"+i).classList.add("bad");
+  if(ok){
+   S.streak++;R.correct++;const mult=S.streak>=5?2:(S.streak>=3?1.5:1);
+   gain=Math.round((20+RAR[f.r].bonus)*mult);coin=10;
+   if(mult>1)note=' <span class="combo">🔥 Kombo x'+mult+'</span>';
+   if(S.streak>=3)giveBadge("combo3");
+   if(q.t==="mitos"){S.stats.myth=(S.stats.myth||0)+0;S.stats.mythOk=(S.stats.mythOk||0)+1;if(S.stats.mythOk>=3)giveBadge("myth")}
+   if(!S.caught.includes(f.n))S.caught.push(f.n);
+   giveBadge("first");if(S.caught.length>=5)giveBadge("collector");if(f.r==="Legendaris")giveBadge("legend");
+  }else{S.streak=0;gain=5}
+ }
+ if(q.t==="opini"){if(!S.caught.includes(f.n))S.caught.push(f.n);giveBadge("first");if(S.caught.length>=5)giveBadge("collector");if(f.r==="Legendaris")giveBadge("legend")}
+ S.xp+=gain;S.coins+=coin;R.ans.push({id:q.id,i,ok});R.i++;
+ sendRow({soal:q.id,tipe:q.t,pertanyaan:q.q,jawaban:q.opts[i],benar:ok===null?"":(ok?1:0),xp:S.xp});
+ pendingFish=null;saveState();
+ const last=R.i>=R.ids.length;
+ let head;
+ if(ok===null)head='<b class="g">💬 Terima kasih!</b>';
+ else head=ok?'<b class="g">✅ Benar!</b>':'<b class="r">💡 Belum tepat.</b>';
+ let extra='';
+ if(ok===true)extra='<br>'+f.e+' <b>'+esc(f.n)+'</b> masuk koleksimu!';
+ if(ok===false)extra='<br>Ikannya dilepas lagi ke laut. Tenang, masih banyak yang bisa ditangkap.';
+ if(ok===null)extra='<br>'+f.e+' <b>'+esc(f.n)+'</b> masuk koleksimu!';
+ $("fbk").innerHTML='<div class="fb">'+head+' +'+gain+' XP, +'+coin+' 🪙'+note+'<br><span style="display:block;margin-top:6px">'+esc(q.ex)+'</span>'+extra+'<div class="mot">'+(ok===null?pickMsg(MOT_OPINI):(ok?pickMsg(MOT_OK):pickMsg(MOT_BAD)))+'</div></div><div class="actions"><button onclick="'+(last?'showSummary()':'afterAnswer()')+'">'+(last?'Lihat Hasil 🏁':'Lanjut mancing 🎣')+'</button></div>';
+}
+function afterAnswer(){renderQuizIdle();$("fishBtn").disabled=false;$("fishBtn").textContent="🎣 MANCING!";$("hint").textContent="Tekan MANCING untuk soal berikutnya 🌊"}
+
+/* ================== HASIL & KIRIM KE GURU BK ================== */
+function makeCode(refl){
+ const R=S.round,p=S.player;
+ const j={v:1,n:p.nama,k:p.kelas,r:R.no,s:S.xp,t:Date.now(),a:R.ans.map(a=>[a.id,a.i,a.ok===null?-1:(a.ok?1:0)]),x:refl||""};
+ return "FFE1."+btoa(unescape(encodeURIComponent(JSON.stringify(j))));
+}
+function showSummary(){
+ const R=S.round;if(!R)return;
+ const gained=S.xp-R.xp0,pct=R.scored?Math.round(R.correct/R.scored*100):0;
+ const root=$("modalRoot");
+ root.innerHTML='<div class="modalback"><div class="modal"><div style="font-size:54px;text-align:center">🏆</div><h2 style="text-align:center">Putaran '+R.no+' selesai!</h2><div class="stat3"><div><b>'+R.correct+'/'+R.scored+'</b><span>Jawaban benar</span></div><div><b>+'+gained+'</b><span>XP putaran ini</span></div><div><b>'+S.caught.length+'/'+FISH.length+'</b><span>Jenis ikan</span></div></div>'+
+  '<div class="fb">Peringkatmu sekarang: <b>'+rankOf(S.xp).r[1]+'</b> ('+S.xp+' XP). Ketepatan: '+pct+'%.</div><div class="mot big">'+roundMsg(pct)+'</div>'+
+  '<h3 style="margin:16px 0 4px">📝 Refleksi (boleh dikosongkan)</h3><div class="small">Apa satu hal yang kamu pelajari atau ingin kamu sampaikan ke guru BK? Jangan menulis nama atau data pribadi orang lain.</div><textarea id="refl" rows="3" maxlength="300" placeholder="Tulis di sini..."></textarea>'+
+  '<div class="actions"><button id="bSend">📨 Kirim ke Guru BK</button></div><div class="small" id="sendMsg" style="margin-top:8px"></div>'+
+  '<div class="fb" style="margin-top:12px"><b>Tidak ada internet atau pengirim otomatis belum aktif?</b><br>Kirim kode hasil ini ke guru BK lewat WhatsApp:<textarea id="codeBox" rows="2" readonly style="font-size:11px"></textarea><div class="actions"><button class="ghost" id="bCopy">📋 Salin kode</button><button class="ghost" id="bWa">💬 Kirim via WhatsApp</button></div></div>'+
+  '<div class="small" style="margin-top:10px">Kalau kamu sedang mengalami hal yang tidak aman atau butuh bantuan, bicaralah langsung dengan guru BK atau orang dewasa yang kamu percaya.</div>'+
+  '<div class="actions"><button class="alt" id="bAgain">🔄 Putaran baru</button><button class="ghost" id="bClose">Tutup</button></div></div></div>';
+ const upd=()=>{$("codeBox").value=makeCode($("refl").value.trim())};upd();$("refl").oninput=upd;
+ let sent=false;
+ $("bSend").onclick=()=>{
+  const t=$("refl").value.trim();
+  sendRow({tipe:"selesai",pertanyaan:"Ringkasan putaran",jawaban:R.correct+"/"+R.scored+" benar",benar:"",xp:S.xp});
+  if(t)sendRow({tipe:"refleksi",pertanyaan:"Refleksi siswa",jawaban:t,benar:"",xp:S.xp});
+  $("sendMsg").textContent=SCRIPT_URL?"Terkirim ke guru BK ✅ (kalau tidak ada internet, pakai kode di bawah ya)":"Pengirim otomatis belum diaktifkan oleh guru. Gunakan kode WhatsApp di bawah ya.";
+  sent=true;
+ };
+ $("bCopy").onclick=()=>{const c=$("codeBox");c.select();try{navigator.clipboard.writeText(c.value)}catch(e){document.execCommand("copy")}toast("Kode disalin 📋")};
+ $("bWa").onclick=()=>{window.open("https://wa.me/?text="+encodeURIComponent("Kode hasil Fishing for Equality:\n"+$("codeBox").value),"_blank")};
+ $("bAgain").onclick=()=>{S.round=null;S.streak=0;saveState();root.innerHTML="";renderQuizIdle();$("fishBtn").disabled=false;$("fishBtn").textContent="🎣 MANCING!";$("hint").textContent="Putaran baru siap! Tekan MANCING 🌊"};
+ $("bClose").onclick=()=>{root.innerHTML="";renderQuizIdle()};
+}
+
+/* ================== TOKO / KOLEKSI / LENCANA ================== */
+function switchTab(t){tabNow=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));renderTab()}
+function buy(k,price){if(S.coins<price){toast("Koin belum cukup 🪙");return}S.coins-=price;S.inv[k]++;saveState();toast("Berhasil dibeli!")}
+function renderTab(){
+ const el=$("tab");if(!el)return;
+ if(tabNow==="toko"){
+  el.innerHTML='<div class="shop"><div class="item"><div class="ic">🪱</div><div class="tx"><b>Umpan Langka</b> (punya '+S.inv.bait+')<br>Kolam berisi lebih banyak ikan langka di tangkapan berikutnya.</div><button onclick="buy(\'bait\',30)">30 🪙</button></div>'+
+  '<div class="item"><div class="ic">🎯</div><div class="tx"><b>50/50</b> (punya '+S.inv.fifty+')<br>Hapus sebagian jawaban salah di soal situasi.</div><button onclick="buy(\'fifty\',20)">20 🪙</button></div></div><div class="small" style="margin-top:8px">Dapat koin dari jawaban benar dan dari 🪙 emas yang naik di laut.</div>';
+ }else if(tabNow==="koleksi"){
+  el.innerHTML='<div class="small" style="margin-bottom:8px">'+S.caught.length+' dari '+FISH.length+' jenis ikan</div><div class="grid">'+FISH.map(f=>{const g=S.caught.includes(f.n);return '<div class="fc '+(g?"":"lock")+'"><div class="e">'+(g?f.e:"❔")+'</div>'+(g?esc(f.n):"???")+'<div style="color:'+(g?RAR[f.r].col:"#fff")+';font-size:10px">'+(g?f.r:"")+'</div></div>'}).join("")+'</div>';
+ }else{
+  el.innerHTML=BADGES.map(b=>{const g=S.badges.includes(b.id);return '<div class="bd '+(g?"":"lock")+'"><div class="ic">'+b.ic+'</div><div><b>'+b.n+'</b><div class="small">'+b.d+'</div></div></div>'}).join("");
+ }
+}
+
+/* ================== DASHBOARD GURU BK (tersembunyi) ================== */
+let _logoTaps=0,_logoT=null;
+function logoTap(){_logoTaps++;clearTimeout(_logoT);_logoT=setTimeout(()=>{_logoTaps=0},2500);if(_logoTaps>=5){_logoTaps=0;ADM.open()}}
+const ADM=(function(){
+ const A=id=>document.getElementById("a_"+id);
+ let SHEET_ROWS=[],CODE_LIST=[],ROWS=[],SRC="s";
+ try{CODE_LIST=JSON.parse(localStorage.getItem("ffe-codes")||"[]")}catch(e){}
+ const numOrNull=v=>v===""||v==null?null:Number(v);
+ const scored=r=>(r.tipe==="skenario"||r.tipe==="mitos")&&(r.benar===0||r.benar===1);
+ const pct=(a,b)=>b?Math.round(a/b*100):0;
+ const fmt=t=>{try{return new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}catch(e){return t}};
+ function open(){
+  $("adminView").classList.remove("a-hide");document.body.style.overflow="hidden";
+  if(SCRIPT_URL){A("urlWrap").classList.add("a-hide")}
+  else{try{A("url").value=localStorage.getItem("ffe-adm-url")||""}catch(e){}}
+  try{A("key").value=sessionStorage.getItem("ffe-adm-key")||""}catch(e){}
+  if(!SCRIPT_URL&&CODE_LIST.length){srcTab("c");rebuild()}
+  $("adminView").scrollTop=0;
+ }
+ function close(){
+  $("adminView").classList.add("a-hide");document.body.style.overflow="";
+  try{sessionStorage.removeItem("ffe-adm-key")}catch(e){}
+  A("key").value="";SHEET_ROWS=[];ROWS=[];A("dash").classList.add("a-hide");A("msg").textContent="";
+ }
+ function srcTab(t){SRC=t;A("tS").classList.toggle("on",t==="s");A("tC").classList.toggle("on",t==="c");A("pS").classList.toggle("a-hide",t!=="s");A("pC").classList.toggle("a-hide",t!=="c");if(t==="c"&&CODE_LIST.length)rebuild()}
+ async function loadSheets(){
+  const url=SCRIPT_URL||A("url").value.trim(),key=A("key").value;
+  if(!url||!key){A("msg").innerHTML='<span class="a-err">Isi alamat dan kunci dulu.</span>';return}
+  A("msg").textContent="Memuat...";
+  try{
+   const r=await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(key));const j=await r.json();
+   if(!j.ok)throw new Error(j.error==="unauthorized"?"Kunci salah.":(j.error||"Gagal"));
+   SHEET_ROWS=(j.rows||[]).map(r=>({waktu:r.waktu,nama:String(r.nama),kelas:String(r.kelas),putaran:r.putaran,id:r.soal===""?null:Number(r.soal),tipe:r.tipe,pertanyaan:r.pertanyaan,jawaban:r.jawaban,benar:numOrNull(r.benar),xp:Number(r.xp)||0}));
+   try{if(!SCRIPT_URL)localStorage.setItem("ffe-adm-url",url);sessionStorage.setItem("ffe-adm-key",key)}catch(e){}
+   A("msg").innerHTML='<span class="a-ok">Terhubung ✅ ('+SHEET_ROWS.length+' catatan)</span>';SRC="s";rebuild();
+  }catch(e){A("msg").innerHTML='<span class="a-err">'+esc(e.message||e)+' Periksa alamat, kunci, dan pengaturan akses Web App.</span>'}
+ }
+ function decode(code){
+  const j=JSON.parse(decodeURIComponent(escape(atob(code.replace(/^FFE1\./,"")))));
+  const t=new Date(j.t||Date.now()).toISOString(),rows=[];
+  (j.a||[]).forEach(a=>{const q=QMAP[a[0]];if(!q)return;rows.push({waktu:t,nama:j.n,kelas:j.k,putaran:j.r,id:q.id,tipe:q.t,pertanyaan:q.q,jawaban:q.opts[a[1]],benar:a[2]<0?null:a[2],xp:j.s})});
+  if(j.x)rows.push({waktu:t,nama:j.n,kelas:j.k,putaran:j.r,id:null,tipe:"refleksi",pertanyaan:"Refleksi siswa",jawaban:j.x,benar:null,xp:j.s});
+  return rows;
+ }
+ function addCodes(){
+  const m=A("codes").value.match(/FFE1\.[A-Za-z0-9+\/=]+/g)||[];let add=0,bad=0;
+  m.forEach(c=>{if(CODE_LIST.includes(c))return;try{decode(c);CODE_LIST.push(c);add++}catch(e){bad++}});
+  try{localStorage.setItem("ffe-codes",JSON.stringify(CODE_LIST))}catch(e){}
+  A("msg").innerHTML=(add?'<span class="a-ok">'+add+' kode ditambahkan ✅</span>':'')+(bad?' <span class="a-err">'+bad+' kode tidak valid.</span>':'')+(!m.length?'<span class="a-err">Tidak ada kode FFE1 ditemukan.</span>':'');
+  A("codes").value="";SRC="c";rebuild();
+ }
+ function clearCodes(){if(!confirm("Hapus semua kode yang tersimpan di browser ini?"))return;CODE_LIST=[];try{localStorage.removeItem("ffe-codes")}catch(e){}if(SRC==="c")rebuild()}
+ function refresh(){if(SRC==="s")loadSheets();else rebuild()}
+ function rebuild(){
+  ROWS=SRC==="s"?SHEET_ROWS.slice():CODE_LIST.flatMap(c=>{try{return decode(c)}catch(e){return[]}});
+  A("dash").classList.remove("a-hide");
+  const cls=[...new Set(ROWS.map(r=>r.kelas))].sort(),cur=A("fClass").value;
+  A("fClass").innerHTML='<option value="">Semua kelas</option>'+cls.map(c=>'<option>'+esc(c)+'</option>').join("");
+  A("fClass").value=cls.includes(cur)?cur:"";render();
+ }
+ function filtered(){const c=A("fClass").value,n=A("fName").value.trim().toLowerCase();return ROWS.filter(r=>(!c||r.kelas===c)&&(!n||String(r.nama).toLowerCase().includes(n)))}
+ function render(){
+  const d=filtered(),sc=d.filter(scored);
+  const St={};d.forEach(r=>{const k=r.nama+"|"+r.kelas;const s=St[k]||(St[k]={nama:r.nama,kelas:r.kelas,n:0,ok:0,xp:0,last:"",rounds:new Set()});if(scored(r)){s.n++;s.ok+=r.benar}s.xp=Math.max(s.xp,r.xp||0);s.rounds.add(r.putaran);if(String(r.waktu)>s.last)s.last=String(r.waktu)});
+  const L=Object.values(St).sort((a,b)=>String(a.kelas).localeCompare(b.kelas)||String(a.nama).localeCompare(b.nama));
+  A("stats").innerHTML=[["Siswa",L.length],["Jawaban",d.filter(r=>r.id!=null).length],["Rata-rata benar",pct(sc.filter(r=>r.benar===1).length,sc.length)+"%"],["Refleksi masuk",d.filter(r=>r.tipe==="refleksi").length]].map(x=>'<div class="a-stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+  A("tbl").innerHTML='<tr><th>Nama</th><th>Kelas</th><th>Putaran</th><th>Soal dinilai</th><th>Ketepatan</th><th>XP</th><th>Terakhir main</th></tr>'+(L.map(s=>{const p=pct(s.ok,s.n);return '<tr class="click" data-k="'+esc(s.nama+"|"+s.kelas)+'"><td>'+esc(s.nama)+(s.n>=3&&p<50?' <span class="a-flag" title="Ketepatan rendah, mungkin perlu diskusi">⚑</span>':'')+'</td><td>'+esc(s.kelas)+'</td><td>'+s.rounds.size+'</td><td>'+s.n+'</td><td><span class="a-bar"><i style="width:'+p+'%"></i></span>'+p+'%</td><td>'+s.xp+'</td><td>'+esc(fmt(s.last))+'</td></tr>'}).join("")||'<tr><td colspan="7">Belum ada data.</td></tr>');
+  document.querySelectorAll("#a_tbl tr.click").forEach(tr=>tr.onclick=()=>showDetail(tr.dataset.k));
+  const G={};d.filter(r=>r.id!=null).forEach(r=>{const g=G[r.id]||(G[r.id]={id:r.id,n:0,ok:0,sc:0,opts:{}});g.n++;if(scored(r)){g.sc++;g.ok+=r.benar}g.opts[r.jawaban]=(g.opts[r.jawaban]||0)+1});
+  const Ar=Object.values(G).sort((a,b)=>(a.sc?pct(a.ok,a.sc):101)-(b.sc?pct(b.ok,b.sc):101));
+  A("qs").innerHTML=Ar.map(g=>{const q=QMAP[g.id];if(!q)return"";const tn={skenario:"Situasi",mitos:"Mitos/Fakta",opini:"Pendapat"}[q.t];
+   return '<div class="a-qc"><div class="t">'+esc(q.q)+'</div><span class="a-tag">'+tn+'</span> <span style="color:#a9d8e6;font-size:12px">'+g.n+' jawaban'+(g.sc?' • '+pct(g.ok,g.sc)+'% benar':'')+'</span><div style="margin-top:8px">'+
+   q.opts.map((o,i)=>{const c=g.opts[o]||0;return '<div class="a-opt '+(q.c===i?"c":"")+'"><div class="l">'+(q.c===i?"✔ ":"")+esc(o)+'</div><div class="b"><i style="width:'+pct(c,g.n)+'%"></i></div><span>'+c+'</span></div>'}).join("")+'</div></div>'}).join("")||'<div class="a-sub">Belum ada data.</div>';
+  const rf=d.filter(r=>r.tipe==="refleksi").sort((a,b)=>String(b.waktu).localeCompare(String(a.waktu)));
+  A("refs").innerHTML=rf.map(r=>'<div class="a-refl">'+esc(r.jawaban)+'<br><small>— '+esc(r.nama)+' ('+esc(r.kelas)+') • '+esc(fmt(r.waktu))+'</small></div>').join("")||'<div class="a-sub">Belum ada refleksi.</div>';
+  A("detail").classList.add("a-hide");
+ }
+ function showDetail(k){
+  const nama=k.split("|")[0],kelas=k.split("|").slice(1).join("|");
+  const rs=ROWS.filter(r=>r.nama===nama&&r.kelas===kelas&&r.id!=null).sort((a,b)=>String(a.waktu).localeCompare(String(b.waktu)));
+  const el=A("detail");el.classList.remove("a-hide");
+  el.innerHTML='<h2>🔎 Jawaban '+esc(nama)+' ('+esc(kelas)+')</h2><div class="a-tw"><table><tr><th>Putaran</th><th>Soal</th><th>Jawaban siswa</th><th>Hasil</th><th>Jawaban benar</th></tr>'+rs.map(r=>{const q=QMAP[r.id];const res=r.benar===1?'<span class="a-ok">✅ Benar</span>':(r.benar===0?'<span class="a-err">❌ Salah</span>':'💬 Pendapat');return '<tr><td>'+esc(r.putaran)+'</td><td style="white-space:normal;min-width:220px">'+esc(r.pertanyaan)+'</td><td style="white-space:normal">'+esc(r.jawaban)+'</td><td>'+res+'</td><td style="white-space:normal">'+(q&&q.c!=null?esc(q.opts[q.c]):"—")+'</td></tr>'}).join("")+'</table></div>';
+  el.scrollIntoView({behavior:"smooth"});
+ }
+ function exportCsv(){
+  const h=["waktu","nama","kelas","putaran","id","tipe","pertanyaan","jawaban","benar","xp"];
+  const cell=v=>{v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv=[h.join(",")].concat(filtered().map(r=>h.map(k=>cell(r[k])).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="hasil-fishing-for-equality.csv";a.click();
+ }
+ return{open,close,srcTab,loadSheets,addCodes,clearCodes,refresh,render,exportCsv};
+})();
+
+/* ================== MULAI ================== */
+renderHUD();renderQuizIdle();
+if(!S.player)askName();
+</script>
+</body>
+</html>
